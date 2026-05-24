@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コード活用の全体像</title>
+<style>
+  /* 共通変数・リセット */
+  :root {
+    --primary-color: #1e3a8a; /* 濃いブルー */
+    --primary-light: #eff6ff;
+    --secondary-color: #0ea5e9; /* スカイブルー */
+    --accent-color: #f59e0b; /* アンバー */
+    --success-color: #10b981; /* エメラルド */
+    --success-light: #ecfdf5;
+    --danger-color: #ef4444; /* レッド */
+    --danger-light: #fef2f2;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --bg-page: #f8fafc;
+    --bg-card: #ffffff;
+    --border-color: #e2e8f0;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.6;
+    font-size: 1rem; /* 16px基準 */
+    padding: 2rem;
+  }
+
+  /* 最小フォントサイズ制限 (要件: 0.95rem以上) */
+  .small-text, .tag, .badge, .note {
+    font-size: 0.95rem !important; 
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  /* セクション見出し */
+  .section-title {
+    font-size: 1.75rem;
+    color: var(--primary-color);
+    border-bottom: 3px solid var(--secondary-color);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+    display: inline-block;
+  }
+  .sub-title {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--text-main);
+    margin: 1.5rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sub-title::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 1.25rem;
+    background-color: var(--secondary-color);
+    border-radius: 3px;
+  }
+
+  /* タイトルエリア */
+  .top-heading {
+    background: linear-gradient(135deg, var(--primary-color), #3b82f6);
+    color: white;
+    padding: 2.5rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .top-heading h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 2;
+  }
+  .top-heading .date {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    position: relative;
+    z-index: 2;
+  }
+  .top-heading::after {
+    content: "";
+    position: absolute;
+    right: -50px;
+    top: -50px;
+    width: 200px;
+    height: 200px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    z-index: 1;
+  }
+
+  /* サマリー（推奨・結論） */
+  .summary-box {
+    background-color: var(--bg-card);
+    border: 2px solid var(--primary-color);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+  }
+  .summary-box > p {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+  }
+  .five-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .point-card {
+    background-color: var(--primary-light);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #bfdbfe;
+    position: relative;
+  }
+  .point-card .num {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+  }
+  .current-status {
+    background-color: #fffbeb;
+    border-left: 5px solid var(--accent-color);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+  }
+  .current-status strong {
+    color: #b45309;
+  }
+
+  /* グリッドレイアウト (詳細1〜7) */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+  }
+  .card {
+    background-color: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    border-top: 5px solid var(--secondary-color);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: var(--primary-color);
+  }
+  .fit-badge {
+    background-color: var(--success-light);
+    color: #047857;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-weight: bold;
+    border: 1px solid #a7f3d0;
+    white-space: nowrap;
+  }
+  .card-section {
+    margin-bottom: 1.5rem;
+  }
+  .card-section-title {
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .list-items {
+    list-style: none;
+  }
+  .list-items li {
+    position: relative;
+    padding-left: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .list-items li::before {
+    content: "•";
+    color: var(--secondary-color);
+    font-weight: bold;
+    font-size: 1.2rem;
+    position: absolute;
+    left: 0;
+    top: -2px;
+  }
+  .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tech-tag {
+    background-color: #f1f5f9;
+    color: #334155;
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    font-family: monospace;
+  }
+
+  /* 特殊ブロック（実務例フロー、比較など） */
+  .special-block {
+    background-color: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    margin-top: 1rem;
+  }
+  .flow-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .flow-step {
+    background-color: white;
+    border: 1px solid var(--border-color);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    width: 100%;
+    text-align: center;
+    font-weight: bold;
+  }
+  .flow-arrow {
+    color: var(--secondary-color);
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+  }
+  .comparison-table th, .comparison-table td {
+    border: 1px solid var(--border-color);
+    padding: 0.5rem;
+    text-align: left;
+  }
+  .comparison-table th {
+    background-color: var(--primary-light);
+    width: 40%;
+  }
+
+  /* リスクマトリックス (8. 難しいこと・注意が必要なこと) */
+  .risk-container {
+    background-color: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+  }
+  .risk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .risk-col {
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+  }
+  .risk-col.easy { background-color: #f0fdf4; border: 1px solid #bbf7d0; }
+  .risk-col.medium { background-color: #fffbeb; border: 1px solid #fef08a; }
+  .risk-col.hard { background-color: #fef2f2; border: 1px solid #fecaca; }
+  .risk-col h3 {
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    padding-bottom: 0.5rem;
+  }
+  .red-line-box {
+    background-color: var(--danger-color);
+    color: white;
+    padding: 2rem;
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+  }
+  .red-line-box h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 0.5rem;
+  }
+  .red-line-list li {
+    margin-bottom: 0.5rem;
+    padding-left: 1.5rem;
+    position: relative;
+  }
+  .red-line-list li::before {
+    content: "⚠️";
+    position: absolute;
+    left: 0;
+  }
+
+  /* 最終整理＆ランキング */
+  .final-section {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 2rem;
+  }
+  @media (max-width: 900px) {
+    .final-section {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ranking-box {
+    background-color: var(--bg-card);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border-top: 5px solid var(--accent-color);
+  }
+  .ranking-list {
+    counter-reset: rank;
+    list-style: none;
+  }
+  .ranking-list li {
+    position: relative;
+    padding: 1rem 1rem 1rem 3.5rem;
+    margin-bottom: 0.8rem;
+    background-color: #f8fafc;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+  }
+  .ranking-list li::before {
+    counter-increment: rank;
+    content: counter(rank);
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: var(--accent-color);
+    color: white;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  
+  .flow-box {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+  .flow-box p {
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+  }
+  .final-process {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .process-step {
+    background-color: white;
+    color: var(--primary-color);
+    padding: 0.75rem 1.25rem;
+    border-radius: 30px;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    text-align: center;
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  .process-step.highlight {
+    background-color: var(--accent-color);
+    color: white;
+  }
+  .process-arrow {
+    color: rgba(255,255,255,0.7);
+    font-weight: bold;
+  }
+
+  /* レスポンシブ調整 */
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+    .top-heading { padding: 1.5rem; }
+    .card { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ヘッダーエリア -->
+  <div class="top-heading">
+    <h1>コードでできること・全体像とロードマップ</h1>
+    <div class="date">2026-05-24</div>
+  </div>
+
+  <!-- サマリー（推奨・結論） -->
+  <div class="summary-box">
+    <div class="section-title">推奨（結論）</div>
+    <p>コードでできることは、要するに次の5つです。</p>
+    
+    <div class="five-points">
+      <div class="point-card"><span class="num">1</span>見える化する</div>
+      <div class="point-card"><span class="num">2</span>繰り返し作業を自動化する</div>
+      <div class="point-card"><span class="num">3</span>自分専用ツールを作る</div>
+      <div class="point-card"><span class="num">4</span>データを集計・加工・判定する</div>
+      <div class="point-card"><span class="num">5</span>Web・アプリ・AI連携に発展させる</div>
+    </div>
+
+    <div class="current-status">
+      あなたの現在の「HTML図解」は、このうち <strong>1. 見える化</strong> に該当します。<br>
+      今後は特に <strong>2. 自動化</strong> と <strong>3. 自分専用ツール化</strong> へ広げる価値が高いです。
+    </div>
+  </div>
+
+  <!-- 詳細セクション (1〜7) -->
+  <div>
+    <div class="section-title">各領域の詳細</div>
+    <div class="detail-grid">
+
+      <!-- 1. 見える化・図解化 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. 見える化・図解化</div>
+          <div class="fit-badge small-text">あなた向き: 非常に高い</div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">できること</div>
+          <p>文章・表・数値・業務フローを、見やすい画面や図にできます。</p>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">具体例</div>
+          <ul class="list-items">
+            <li>ChatGPTで整理した内容をHTML図解にする</li>
+            <li>税務手続きの流れをフローチャート化する</li>
+            <li>比較表を見やすいWebページにする</li>
+            <li>相続税申告の全体像をA4印刷用にする</li>
+            <li>顧客説明用の図表をPDF化する</li>
+          </ul>
+        </div>
+        <div class="card-section" style="margin-top: auto;">
+          <div class="card-section-title">使う技術</div>
+          <div class="tech-tags small-text">
+            <span class="tech-tag">HTML</span><span class="tech-tag">CSS</span><span class="tech-tag">SVG</span><span class="tech-tag">Mermaid</span><span class="tech-tag">JavaScript</span>
+          </div>
+        </div>
+        <div class="special-block small-text">
+          <strong>特記事項:</strong> すでに実践済みで、今後も中核用途になります。
+        </div>
+      </div>
+
+      <!-- 2. 自動化 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">2. 自動化</div>
+          <div class="fit-badge small-text">あなた向き: かなり高い</div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">できること</div>
+          <p>毎回手作業でやっている処理を、ボタン1つ・コマンド1つで実行できます。</p>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">具体例</div>
+          <ul class="list-items">
+            <li>複数のHTMLファイルを一括でPDF化する</li>
+            <li>ファイル名を一括変更する</li>
+            <li>フォルダ内の資料を日付順に整理する</li>
+            <li>ExcelデータからHTML図解を自動生成する</li>
+            <li>定型メール文をCSVから一括作成する</li>
+            <li>毎月の資料フォルダを自動作成する</li>
+          </ul>
+        </div>
+        <div class="card-section special-block">
+          <div class="card-section-title">実務例（会計・税務）</div>
+          <div class="flow-vertical small-text">
+            <div class="flow-step">顧客名・決算月・担当者をExcelに入れる</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step" style="background:#e0f2fe; text-align:left;">
+              <strong>コードで自動化:</strong><br>
+              ・フォルダ作成<br>
+              ・チェックリスト生成<br>
+              ・説明資料HTML生成<br>
+              ・PDF化
+            </div>
+          </div>
+        </div>
+        <div class="card-section" style="margin-top: auto;">
+          <div class="card-section-title">使う技術</div>
+          <div class="tech-tags small-text">
+            <span class="tech-tag">Python</span><span class="tech-tag">JavaScript</span><span class="tech-tag">PowerShell</span>
+          </div>
+        </div>
+        <div class="note small-text" style="color:var(--text-muted); margin-top:0.5rem;">会計・税務業務は定型作業が多いため、効果が出やすいです。</div>
+      </div>
+
+      <!-- 3. 自分専用ツール作成 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">3. 自分専用ツール作成</div>
+          <div class="fit-badge small-text">あなた向き: 高い</div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">できること</div>
+          <p>既製アプリではなく、自分の仕事に合う小さなツールを作れます。</p>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">具体例</div>
+          <ul class="list-items">
+            <li>税務届出チェックリスト作成ツール</li>
+            <li>法人設立時の必要書類判定ツール</li>
+            <li>相続税申告の必要資料リスト生成ツール</li>
+            <li>顧客向け説明文ジェネレーター</li>
+            <li>A4図解テンプレート生成ツール</li>
+            <li>医療情報整理用メモ作成ツール</li>
+          </ul>
+        </div>
+        <div class="card-section special-block">
+          <div class="card-section-title">形式</div>
+          <ul class="list-items small-text">
+            <li>HTMLファイルだけで動く簡易ツール</li>
+            <li>Excelマクロ</li>
+            <li>Pythonスクリプト</li>
+            <li>ブラウザ上で動く入力フォーム</li>
+          </ul>
+        </div>
+        <div class="note small-text" style="color:var(--text-muted); margin-top:auto;">特に「自分用・事務所用・顧客説明用」の小型ツールは費用対効果が高いです。</div>
+      </div>
+
+      <!-- 4. データ処理・集計 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">4. データ処理・集計</div>
+          <div class="fit-badge small-text">あなた向き: 非常に高い</div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">できること</div>
+          <p>大量データを読み込み、集計・分類・整形できます。</p>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">具体例</div>
+          <ul class="list-items">
+            <li>CSVを読み込んで集計表を作る</li>
+            <li>Excelの不要列を削除する</li>
+            <li>売上データを月別・顧客別に集計する</li>
+            <li>仕訳データを条件別に抽出する</li>
+            <li>医療検査値の推移グラフを作る</li>
+            <li>家計や資産推移を可視化する</li>
+          </ul>
+        </div>
+        <div class="card-section special-block">
+          <div class="card-section-title">実務レベル例</div>
+          <div class="flow-vertical small-text">
+            <div class="flow-step">会計ソフトからCSV出力</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">Pythonで加工</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">異常値・未処理・要確認項目を抽出</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">Excelレポート化</div>
+          </div>
+        </div>
+        <div class="card-section" style="margin-top: auto;">
+          <div class="card-section-title">使う技術</div>
+          <div class="tech-tags small-text">
+            <span class="tech-tag">Python</span><span class="tech-tag">pandas</span><span class="tech-tag">Excel VBA</span><span class="tech-tag">JavaScript</span>
+          </div>
+        </div>
+        <div class="note small-text" style="color:var(--text-muted); margin-top:0.5rem;">会計士・税理士業務との相性が強いです。</div>
+      </div>
+
+      <!-- 5. Webページ・Webアプリ作成 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">5. Webページ・アプリ作成</div>
+          <div class="fit-badge small-text" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">あなた向き: 中〜高</div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">できること</div>
+          <p>単なる図解HTMLから、操作できるWebアプリにできます。</p>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">具体例</div>
+          <ul class="list-items">
+            <li>入力すると税務手続きの必要書類が出る</li>
+            <li>選択肢をクリックすると判定結果が出る</li>
+            <li>顧客説明資料をWebページ化する</li>
+            <li>GitHub Pagesで共有する</li>
+            <li>スマホでも見られる説明ページを作る</li>
+          </ul>
+        </div>
+        <div class="card-section special-block">
+          <div class="card-section-title">HTML図解との違い</div>
+          <table class="comparison-table small-text">
+            <tr>
+              <th>HTML図解</th>
+              <td>見るだけ</td>
+            </tr>
+            <tr>
+              <th>Webアプリ</th>
+              <td><strong>入力・選択・判定・検索</strong>ができる</td>
+            </tr>
+          </table>
+        </div>
+        <div class="card-section" style="margin-top: auto;">
+          <div class="card-section-title">使う技術</div>
+          <div class="tech-tags small-text">
+            <span class="tech-tag">HTML</span><span class="tech-tag">CSS</span><span class="tech-tag">JavaScript</span><span class="tech-tag">React</span>
+          </div>
+        </div>
+        <div class="note small-text" style="color:var(--text-muted); margin-top:0.5rem;">まずはHTML＋CSS＋少量JavaScriptで十分です。Reactは必要になってからでよいです。</div>
+      </div>
+
+      <!-- 6. 印刷・PDF生成 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6. 印刷・PDF生成</div>
+          <div class="fit-badge small-text">あなた向き: 非常に高い</div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">できること</div>
+          <p>紙保存・顧客配布用のPDFを自動で作れます。</p>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">具体例</div>
+          <ul class="list-items">
+            <li>HTML図解をA4 PDFに変換</li>
+            <li>複数HTMLを一括PDF化</li>
+            <li>表紙付きPDF資料を作成</li>
+            <li>印刷用CSSで余白・改ページを制御</li>
+            <li>顧客別資料を自動生成</li>
+          </ul>
+        </div>
+        <div class="note small-text" style="color:var(--text-muted); margin-top:auto;">現在のHTML図解運用と直結します。</div>
+      </div>
+
+      <!-- 7. AIとの連携 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">7. AIとの連携</div>
+          <div class="fit-badge small-text">あなた向き: 非常に高い</div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">できること</div>
+          <p>AIが作った文章や要約を、コードで整形・保存・図解化できます。</p>
+        </div>
+        <div class="card-section">
+          <div class="card-section-title">具体例</div>
+          <ul class="list-items">
+            <li>ChatGPTの調査結果をHTML図解に変換</li>
+            <li>Claude Codeで既存HTMLを改善</li>
+            <li>AI出力をテンプレートに流し込む</li>
+            <li>顧客向け説明資料を半自動生成</li>
+            <li>MarkdownをHTML/PDFへ変換</li>
+          </ul>
+        </div>
+        <div class="note small-text" style="color:var(--text-muted); margin-top:auto;">現在の運用の延長線上です。</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 8. 難しいこと・注意が必要なこと -->
+  <div class="risk-container">
+    <div class="section-title">8. 難しいこと・注意が必要なこと</div>
+    
+    <div class="risk-grid">
+      <div class="risk-col easy">
+        <h3 style="color:#166534;">🟢 比較的簡単</h3>
+        <ul class="list-items small-text">
+          <li>HTML図解</li>
+          <li>PDF化</li>
+          <li>CSV集計</li>
+          <li>ファイル整理</li>
+          <li>小型ツール</li>
+          <li>チェックリスト生成</li>
+        </ul>
+      </div>
+      
+      <div class="risk-col medium">
+        <h3 style="color:#854d0e;">🟡 中程度</h3>
+        <ul class="list-items small-text">
+          <li>入力フォーム付きWebツール</li>
+          <li>Excel連携</li>
+          <li>複数ファイル自動生成</li>
+          <li>GitHub Pages運用</li>
+        </ul>
+      </div>
+
+      <div class="risk-col hard">
+        <h3 style="color:#991b1b;">🟠 難しい</h3>
+        <ul class="list-items small-text">
+          <li>本格Webサービス</li>
+          <li>ログイン機能</li>
+          <li>課金機能</li>
+          <li>複数ユーザー管理</li>
+          <li>高度なセキュリティ</li>
+          <li>医療・税務判断を完全自動化するAI</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 赤ライン -->
+    <div class="red-line-box">
+      <h3>🚨 赤ライン（絶対遵守事項）</h3>
+      <ul class="red-line-list">
+        <li>顧客情報を不用意にAIや外部APIへ送らない</li>
+        <li>税務判断をコードだけで自動確定しない</li>
+        <li>医療判断を自作ツールだけで完結しない</li>
+        <li>機密データ入りファイルをGitHub公開しない</li>
+        <li>よく分からないコードを業務本番環境で実行しない</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 最終整理＆ランキング -->
+  <div class="final-section">
+    
+    <div class="ranking-box">
+      <div class="sub-title">あなたに最も効果が出やすい順</div>
+      <ol class="ranking-list">
+        <li>HTML図解テンプレート化</li>
+        <li>HTML→PDF自動化</li>
+        <li>Excel/CSVから図解・表を自動生成</li>
+        <li>顧客説明資料の半自動作成</li>
+        <li>税務チェックリスト生成ツール</li>
+        <li>小型Webツール化</li>
+      </ol>
+    </div>
+
+    <div class="flow-box">
+      <div class="sub-title" style="color:white;">最終整理</div>
+      <p>コードは「アプリを作るため」だけではありません。<br>あなたにとっては、以下のための<strong>実務武器</strong>です。</p>
+      
+      <div class="final-process">
+        <div class="process-step">調査結果を整理する</div>
+        <div class="process-arrow">➔</div>
+        <div class="process-step highlight">図解する</div>
+        <div class="process-arrow">➔</div>
+        <div class="process-step">保存する</div>
+        <div class="process-arrow">➔</div>
+        <div class="process-step">印刷する</div>
+        <div class="process-arrow">➔</div>
+        <div class="process-step">共有する</div>
+        <div class="process-arrow">➔</div>
+        <div class="process-step highlight" style="background:#10b981;">必要なら自動化する</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>税理士×コード活用【完全網羅図解】</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ベースフォント設定 (最小フォントサイズ制限 0.95rem = 15.2px を厳守) */
+        html { font-size: 16px; }
+        body { 
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #0f172a; /* slate-900 */
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* 最小フォント用クラス (Tailwindのtext-sm等は使わず、これを適用) */
+        .text-min { font-size: 0.95rem; line-height: 1.5; }
+        
+        /* カスタムUIコンポーネント */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        
+        .code-block {
+            background-color: #1e293b; /* slate-800 */
+            color: #e2e8f0; /* slate-200 */
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            font-size: 0.95rem; /* 最小サイズ維持 */
+            border: 1px solid #334155;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .keyword-highlight { color: #38bdf8; font-weight: bold; } /* sky-400 */
+        .string-highlight { color: #a3e635; } /* lime-400 */
+        .comment-highlight { color: #94a3b8; font-style: italic; } /* slate-400 */
+
+        /* ファイルツリー用スタイル */
+        .file-tree {
+            list-style-type: none;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        .file-tree::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0.5rem;
+            width: 2px;
+            background-color: #cbd5e1; /* slate-300 */
+        }
+        .file-tree li {
+            position: relative;
+            padding: 0.5rem 0;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }
+        .file-tree li::before {
+            content: '';
+            position: absolute;
+            top: 1.2rem;
+            left: -1rem;
+            width: 1rem;
+            height: 2px;
+            background-color: #cbd5e1;
+        }
+
+        /* アクセントグラデーション */
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+        }
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(90deg, #1e40af, #047857);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-12">
+
+        <!-- 1. トップ・サマリー（結論） -->
+        <div class="bg-gradient-primary rounded-3xl p-8 md:p-12 text-white shadow-xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 opacity-10">
+                <svg width="400" height="400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5l-10-5v10l10 5 10-5v-10l-10 5z"/></svg>
+            </div>
+            <div class="relative z-10">
+                <div class="inline-block bg-white text-blue-900 px-4 py-1.5 rounded-full text-min font-bold mb-6">
+                    結論・全体像
+                </div>
+                <h1 class="text-3xl md:text-5xl font-extrabold mb-6 leading-tight">
+                    税理士業務×コード活用<br>完全自動化ロードマップ
+                </h1>
+                <div class="bg-white/10 p-6 rounded-xl border border-white/20 backdrop-blur-sm mb-6">
+                    <p class="text-lg md:text-xl font-bold mb-2">コードでできることの【本質】とは：</p>
+                    <p class="text-xl md:text-2xl font-light">
+                        「人間の作業・判断・可視化・計算・連携」を<br>
+                        <span class="font-bold text-yellow-300">“自動化・構造化・再利用可能な形”</span>にすること
+                    </p>
+                </div>
+                <p class="text-min md:text-base opacity-90">
+                    コードの本質は「人間の判断・作業を、再現可能な形に落とすこと」。<br>
+                    税理士業務の自動化とは「判断以外の作業をコードに置き換えること」です。
+                </p>
+            </div>
+        </div>
+
+        <!-- 2. コードの全体構造（5領域） -->
+        <section class="space-y-6">
+            <div class="flex items-center gap-3 border-b-2 border-slate-200 pb-3">
+                <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg">1</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-800">コードの全体構造：5つの領域とあなたの現在地</h2>
+            </div>
+            
+            <p class="text-base text-slate-600 mb-8">HTML図解は入口にすぎません。コードの用途は広く、次の5領域に分解できます。</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- ① 可視化 (現在地) -->
+                <div class="glass-card p-6 border-t-4 border-rose-500 relative ring-4 ring-rose-100 transform transition hover:-translate-y-1">
+                    <div class="absolute -top-4 right-4 bg-rose-500 text-white px-4 py-1 rounded-full text-min font-bold shadow-lg">
+                        📍あなたの現在地（到達済み）
+                    </div>
+                    <div class="text-rose-500 font-bold text-xl mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                        ① 可視化 (Visualization)
+                    </div>
+                    <p class="text-min text-slate-600 mb-4 font-bold border-b pb-2">すでに実務レベルに到達している領域</p>
+                    <div class="space-y-3 text-min">
+                        <div><span class="font-bold text-slate-800">できること：</span>図解(HTML/SVG)、グラフ、ダッシュボード、インタラクティブ説明</div>
+                        <div><span class="font-bold text-slate-800">具体例：</span>
+                            <ul class="list-disc pl-5 mt-1 text-slate-600">
+                                <li>HTML図解（税務フロー図、手続きステップ図、比較表）</li>
+                                <li>SVG図解（フローチャート、組織図、概念マップ）</li>
+                                <li>データ可視化（JS: 売上推移、KPIダッシュボード）</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ② 自動化 -->
+                <div class="glass-card p-6 border-t-4 border-emerald-500">
+                    <div class="text-emerald-600 font-bold text-xl mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                        ② 自動化 (Automation)
+                    </div>
+                    <p class="text-min text-emerald-700 mb-4 font-bold border-b pb-2">最も実務インパクトが大きい領域</p>
+                    <div class="space-y-3 text-min">
+                        <div><span class="font-bold text-slate-800">できること：</span>繰り返し作業・データ処理・ファイル処理の自動化、レポート生成</div>
+                        <div><span class="font-bold text-slate-800">具体例：</span>
+                            <ul class="list-disc pl-5 mt-1 text-slate-600">
+                                <li>Excel自動処理 (Python+pandasで会計データ集計)</li>
+                                <li>PDF自動生成 (請求書・レポート)</li>
+                                <li>ファイル整理 (PDFの自動分類)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 p-2 rounded text-emerald-800 font-bold mt-2">
+                            効果：手作業10分→10秒 / 月10時間削減
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ③ ツール化 -->
+                <div class="glass-card p-6 border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-xl mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        ③ ツール化 (Tooling)
+                    </div>
+                    <p class="text-min text-slate-600 mb-4 font-bold border-b pb-2">小さなアプリ・自分専用システム</p>
+                    <div class="space-y-3 text-min">
+                        <div><span class="font-bold text-slate-800">できること：</span>自分専用の小ツール作成</div>
+                        <div><span class="font-bold text-slate-800">具体例：</span>
+                            <ul class="list-disc pl-5 mt-1 text-slate-600">
+                                <li>税務計算ツール（消費税計算、所得税試算）</li>
+                                <li>ブラウザツール（メモ帳、計算機）</li>
+                                <li>業務支援ツール（顧客管理、期限アラート）</li>
+                            </ul>
+                        </div>
+                        <div class="text-slate-500 mt-2">
+                            技術：HTML/CSS/JS, Python(Streamlit)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ④ データ処理 -->
+                <div class="glass-card p-6 border-t-4 border-purple-500">
+                    <div class="text-purple-600 font-bold text-xl mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" /></svg>
+                        ④ データ処理 (Data)
+                    </div>
+                    <p class="text-min text-slate-600 mb-4 font-bold border-b pb-2">会計・分析の核心</p>
+                    <div class="space-y-3 text-min">
+                        <div><span class="font-bold text-slate-800">できること：</span>大量データの整理、分析、統計処理、分類・抽出</div>
+                        <div><span class="font-bold text-slate-800">具体例：</span>
+                            <ul class="list-disc pl-5 mt-1 text-slate-600">
+                                <li>会計処理（CSV→科目分類→集計）</li>
+                                <li>税務分析（所得分布、節税シミュレーション）</li>
+                                <li>テキスト分析（契約書の条文抽出）</li>
+                            </ul>
+                        </div>
+                        <div class="font-bold text-purple-700 mt-2">使用言語：Python(最重要), SQL</div>
+                    </div>
+                </div>
+
+                <!-- ⑤ システム化 -->
+                <div class="glass-card p-6 border-t-4 border-indigo-500">
+                    <div class="text-indigo-600 font-bold text-xl mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                        ⑤ システム化 (System)
+                    </div>
+                    <p class="text-min text-slate-600 mb-4 font-bold border-b pb-2">Web・アプリの本格運用</p>
+                    <div class="space-y-3 text-min">
+                        <div><span class="font-bold text-slate-800">できること：</span>Webサービス構築、業務システム、クラウドアプリ</div>
+                        <div><span class="font-bold text-slate-800">具体例：</span>
+                            <ul class="list-disc pl-5 mt-1 text-slate-600">
+                                <li>会計Webアプリ（入力・計算・保存）</li>
+                                <li>クラウド管理（顧客データ共有）</li>
+                                <li>API連携（銀行データ、クラウド会計）</li>
+                            </ul>
+                        </div>
+                        <div class="text-slate-500 mt-2">
+                            技術：React / Node.js / Python / AWS
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 領域マトリクス（できること・難しいこと） -->
+                <div class="glass-card p-6 bg-slate-800 text-white">
+                    <h3 class="text-lg font-bold mb-4 border-b border-slate-600 pb-2">現実的に「できること」と「難しいこと」</h3>
+                    <div class="space-y-4 text-min">
+                        <div>
+                            <div class="text-emerald-400 font-bold mb-1">◎ できること（現実的）</div>
+                            <ul class="list-none space-y-1 pl-2">
+                                <li>・図解・可視化（現在地）</li>
+                                <li>・自動化</li>
+                                <li>・小ツール作成</li>
+                                <li>・データ処理</li>
+                                <li>・Webアプリ</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="text-rose-400 font-bold mb-1">✕ 難しいこと（誤解されやすい）</div>
+                            <ul class="list-none space-y-1 pl-2 opacity-80">
+                                <li>・AIが完全に判断する業務（例：最終税務判断）</li>
+                                <li>・高度な自然言語理解の完全自動化</li>
+                                <li>・人間不要の意思決定</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- 3. ロードマップと進化構造 -->
+        <section class="space-y-6 mt-16">
+            <div class="flex items-center gap-3 border-b-2 border-slate-200 pb-3">
+                <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg">2</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-800">図解から自動化への進化構造とロードマップ</h2>
+            </div>
+            
+            <p class="text-base text-slate-600 mb-4">図解スキルはそのまま自動化設計に転用可能です。最も重要な構造は以下の流れになります。</p>
+
+            <!-- 構造フロー図 -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4 mb-8 relative">
+                <div class="flex-1 text-center p-4 border-2 border-rose-400 bg-rose-50 rounded-lg relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-rose-500 text-white px-2 py-0.5 rounded text-min font-bold">1.現在地</div>
+                    <div class="font-bold text-xl text-rose-800 mb-1">図解</div>
+                    <div class="text-min text-rose-600">（理解・可視化）</div>
+                </div>
+                <svg class="w-8 h-8 text-slate-400 rotate-90 md:rotate-0 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                
+                <div class="flex-1 text-center p-4 border-2 border-purple-400 bg-purple-50 rounded-lg relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-purple-500 text-white px-2 py-0.5 rounded text-min font-bold">2.次に伸ばす</div>
+                    <div class="font-bold text-xl text-purple-800 mb-1">データ処理</div>
+                    <div class="text-min text-purple-600">（整理）</div>
+                </div>
+                <svg class="w-8 h-8 text-slate-400 rotate-90 md:rotate-0 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                
+                <div class="flex-1 text-center p-4 border-2 border-emerald-400 bg-emerald-50 rounded-lg relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-emerald-500 text-white px-2 py-0.5 rounded text-min font-bold">3.インパクト大</div>
+                    <div class="font-bold text-xl text-emerald-800 mb-1">自動化</div>
+                    <div class="text-min text-emerald-600">（省力化）</div>
+                </div>
+                <svg class="w-8 h-8 text-slate-400 rotate-90 md:rotate-0 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                
+                <div class="flex-1 text-center p-4 border-2 border-blue-400 bg-blue-50 rounded-lg relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white px-2 py-0.5 rounded text-min font-bold">4.その先へ</div>
+                    <div class="font-bold text-xl text-blue-800 mb-1">ツール化</div>
+                    <div class="text-min text-blue-600">（再利用）</div>
+                </div>
+            </div>
+
+            <!-- STEP別ロードマップ -->
+            <div class="overflow-x-auto pb-4">
+                <div class="flex flex-col md:flex-row gap-4 min-w-[800px] md:min-w-0">
+                    <div class="flex-1 bg-white border-l-4 border-rose-500 p-4 shadow-sm rounded-r-lg">
+                        <div class="text-min font-bold text-rose-500 mb-1">STEP 1 (現在)</div>
+                        <h4 class="font-bold text-lg mb-2">図解 (HTML/SVG)</h4>
+                        <div class="text-min text-slate-600">目的：理解・可視化・説明資料</div>
+                    </div>
+                    <div class="flex-1 bg-white border-l-4 border-emerald-500 p-4 shadow-sm rounded-r-lg">
+                        <div class="text-min font-bold text-emerald-500 mb-1">STEP 2 (次)</div>
+                        <h4 class="font-bold text-lg mb-2">半自動化 (Python)</h4>
+                        <div class="text-min text-slate-600">例：Excel集計、PDF抽出、CSV整理</div>
+                    </div>
+                    <div class="flex-1 bg-white border-l-4 border-blue-500 p-4 shadow-sm rounded-r-lg">
+                        <div class="text-min font-bold text-blue-500 mb-1">STEP 3 (中級)</div>
+                        <h4 class="font-bold text-lg mb-2">ツール化 (小アプリ)</h4>
+                        <div class="text-min text-slate-600">例：税務計算、仕訳支援、顧客管理</div>
+                    </div>
+                    <div class="flex-1 bg-white border-l-4 border-indigo-500 p-4 shadow-sm rounded-r-lg">
+                        <div class="text-min font-bold text-indigo-500 mb-1">STEP 4 (上級)</div>
+                        <h4 class="font-bold text-lg mb-2">業務システム化</h4>
+                        <div class="text-min text-slate-600">例：顧問先管理、自動レポート、API</div>
+                    </div>
+                    <div class="flex-1 bg-slate-800 text-white border-l-4 border-yellow-400 p-4 shadow-sm rounded-r-lg">
+                        <div class="text-min font-bold text-yellow-400 mb-1">STEP 5 (最終形)</div>
+                        <h4 class="font-bold text-lg mb-2">半自動税務<br>ワークフロー</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 最も価値が高い領域（優先順位） -->
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-6 mt-4">
+                <h3 class="text-xl font-bold text-blue-900 mb-4 text-center">実務的優先順位（最も価値が高い領域）</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                    <div class="bg-white p-4 rounded shadow-sm text-center border-t-4 border-red-500">
+                        <div class="text-2xl font-black text-red-500 mb-1">1位</div>
+                        <div class="font-bold text-sm mb-2">仕訳・会計<br>データ処理</div>
+                        <div class="text-min text-slate-500">時間削減効果が最大</div>
+                    </div>
+                    <div class="bg-white p-4 rounded shadow-sm text-center border-t-4 border-orange-500">
+                        <div class="text-2xl font-black text-orange-500 mb-1">2位</div>
+                        <div class="font-bold text-sm mb-2">レポート<br>自動生成</div>
+                        <div class="text-min text-slate-500">顧客説明の負担削減</div>
+                    </div>
+                    <div class="bg-white p-4 rounded shadow-sm text-center border-t-4 border-yellow-500">
+                        <div class="text-2xl font-black text-yellow-500 mb-1">3位</div>
+                        <div class="font-bold text-sm mb-2">PDF/OCR<br>処理</div>
+                        <div class="text-min text-slate-500">単純作業の削減効果大</div>
+                    </div>
+                    <div class="bg-white p-4 rounded shadow-sm text-center border-t-4 border-green-500">
+                        <div class="text-2xl font-black text-green-500 mb-1">4位</div>
+                        <div class="font-bold text-sm mb-2">図解<br>生成</div>
+                        <div class="text-min text-slate-500">説明コスト削減</div>
+                    </div>
+                    <div class="bg-white p-4 rounded shadow-sm text-center border-t-4 border-blue-500">
+                        <div class="text-2xl font-black text-blue-500 mb-1">5位</div>
+                        <div class="font-bold text-sm mb-2">顧客管理<br>ツール</div>
+                        <div class="text-min text-slate-500">中長期効率化</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 4. 実務アイデアと実装コード -->
+        <section class="space-y-6 mt-16">
+            <div class="flex items-center gap-3 border-b-2 border-slate-200 pb-3">
+                <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg">3</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-800">税理士向け自動化アイデアと実装コード</h2>
+            </div>
+            
+            <p class="text-base text-slate-600 mb-4">すぐ効果が出る自動化は「①単発自動化」「②小システム化」「③業務基盤化」の3層。以下は即実装レベルの具体例です。</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- アイデア1 -->
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xl font-bold text-slate-800">1. 会計データ処理自動化 <span class="text-red-600 text-min">（最重要・1位）</span></h3>
+                        <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-min font-bold">Python</span>
+                    </div>
+                    <ul class="text-min text-slate-600 list-disc pl-5 mb-4">
+                        <li>CSV/Excelの仕訳データ整理</li>
+                        <li>勘定科目の自動分類</li>
+                        <li>月次試算表の自動集計</li>
+                    </ul>
+                    <div class="bg-red-50 text-red-800 px-3 py-2 rounded text-min font-bold mb-3 border border-red-100">
+                        💡 インパクト: 手作業30〜60分 → 2〜3分（月次処理で大幅削減）
+                    </div>
+                    <p class="text-min font-bold mb-1">銀行明細 → 仕訳変換コード例：</p>
+<div class="code-block">
+<span class="keyword-highlight">import</span> pandas <span class="keyword-highlight">as</span> pd
+
+df = pd.read_csv(<span class="string-highlight">"bank.csv"</span>)
+
+df[<span class="string-highlight">"勘定科目"</span>] = df[<span class="string-highlight">"摘要"</span>].apply(<span class="keyword-highlight">lambda</span> x:
+    <span class="string-highlight">"通信費"</span> <span class="keyword-highlight">if</span> <span class="string-highlight">"携帯"</span> <span class="keyword-highlight">in</span> x <span class="keyword-highlight">else</span>
+    <span class="string-highlight">"交通費"</span> <span class="keyword-highlight">if</span> <span class="string-highlight">"電車"</span> <span class="keyword-highlight">in</span> x <span class="keyword-highlight">else</span>
+    <span class="string-highlight">"その他"</span>
+)
+
+df.to_excel(<span class="string-highlight">"仕訳結果.xlsx"</span>)
+</div>
+                </div>
+
+                <!-- アイデア2 -->
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xl font-bold text-slate-800">2. 領収書・PDF処理自動化</h3>
+                        <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-min font-bold">Python</span>
+                    </div>
+                    <ul class="text-min text-slate-600 list-disc pl-5 mb-4">
+                        <li>PDF領収書の整理・フォルダ自動分類</li>
+                        <li>日付・金額抽出</li>
+                        <li>応用：OCR（画像対応）、スキャン一括処理</li>
+                    </ul>
+                    <p class="text-min font-bold mb-1">PDFからのテキスト抽出コード例：</p>
+<div class="code-block">
+<span class="keyword-highlight">import</span> pdfplumber
+
+<span class="keyword-highlight">with</span> pdfplumber.open(<span class="string-highlight">"receipt.pdf"</span>) <span class="keyword-highlight">as</span> pdf:
+    text = pdf.pages[<span class="keyword-highlight">0</span>].extract_text()
+
+<span class="keyword-highlight">print</span>(text)
+</div>
+                </div>
+
+                <!-- アイデア3 -->
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xl font-bold text-slate-800">3. 税務レポート自動生成</h3>
+                        <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-min font-bold">Python</span>
+                    </div>
+                    <ul class="text-min text-slate-600 list-disc pl-5 mb-4">
+                        <li>月次報告書、顧問先向け説明資料</li>
+                        <li>数字＋コメント生成</li>
+                    </ul>
+                    <p class="text-min font-bold mb-1">レポート生成テンプレート例：</p>
+<div class="code-block">
+report = <span class="string-highlight">f"""
+売上：{sales}円
+利益：{profit}円
+
+前月比：+{growth}%
+
+コメント：
+売上は安定推移しています。
+"""</span>
+</div>
+                </div>
+
+                <!-- アイデア4 -->
+                <div class="glass-card p-6 border-2 border-rose-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xl font-bold text-slate-800">4. 図解自動生成 <span class="text-rose-600 text-min">（あなたの得意領域）</span></h3>
+                        <div class="flex gap-1">
+                            <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-min font-bold">Python</span>
+                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-min font-bold">HTML</span>
+                        </div>
+                    </div>
+                    <ul class="text-min text-slate-600 list-disc pl-5 mb-4">
+                        <li>税務フロー図、申告手順図、比較表HTML生成</li>
+                        <li>説明文 → HTML図解への変換</li>
+                    </ul>
+                    <p class="text-min font-bold mb-1">Python → HTML生成例：</p>
+<div class="code-block">
+html = <span class="string-highlight">"""
+&lt;div&gt;
+  &lt;h1&gt;法人税申告フロー&lt;/h1&gt;
+  &lt;ul&gt;
+    &lt;li&gt;決算整理&lt;/li&gt;
+    &lt;li&gt;申告書作成&lt;/li&gt;
+    &lt;li&gt;提出&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;
+"""</span>
+
+<span class="keyword-highlight">with</span> <span class="keyword-highlight">open</span>(<span class="string-highlight">"flow.html"</span>, <span class="string-highlight">"w"</span>) <span class="keyword-highlight">as</span> f:
+    f.write(html)
+</div>
+                </div>
+
+            </div>
+
+            <!-- 自動化10選リスト -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mt-8">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">📋 税理士向け自動化10選（即実装レベル）</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-min">
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">1.</span> <div><span class="font-bold">銀行明細 → 仕訳変換</span> (CSV→自動分類→Excel / pandas)</div></div>
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">2.</span> <div><span class="font-bold">領収書PDF一括テキスト化</span> (OCR→抽出→整理 / pdfplumber)</div></div>
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">3.</span> <div><span class="font-bold">月次試算表の自動集計</span> (仕訳CSV→集計→グラフ化)</div></div>
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">4.</span> <div><span class="font-bold">消費税自動計算</span> (取引データ→税率判定→計算)</div></div>
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">5.</span> <div><span class="font-bold">顧客別売上レポート生成</span> (データ→PDF自動生成)</div></div>
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">6.</span> <div><span class="font-bold">会計データエラーチェック</span> (異常値・重複・欠損検出)</div></div>
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">7.</span> <div><span class="font-bold">メール返信テンプレ生成</span> (問い合わせ→定型文 / Claude)</div></div>
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">8.</span> <div><span class="font-bold">契約書チェック補助</span> (PDF→キーワード抽出→リスク検出)</div></div>
+                    <div class="flex items-start gap-2"><span class="font-bold text-blue-600">9.</span> <div><span class="font-bold">仕訳ルール辞書の自動適用</span> (摘要→ルール→勘定科目)</div></div>
+                    <div class="flex items-start gap-2 bg-rose-50 p-1 rounded border border-rose-100"><span class="font-bold text-rose-600">10.</span> <div><span class="font-bold">図解HTML自動生成</span> (説明文→図解) 👉 既存強み領域</div></div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 5. 実務設計（システムとワークフロー） -->
+        <section class="space-y-6 mt-16">
+            <div class="flex items-center gap-3 border-b-2 border-slate-200 pb-3">
+                <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg">4</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-800">仕訳自動化システムの実務設計とワークフロー</h2>
+            </div>
+            
+            <p class="text-base text-slate-600 mb-6">ゴール：銀行CSVを投入 → 自動仕訳 → Excel出力。フォルダ設計が成功の8割を決めます。</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 左カラム：システム構造とフォルダ -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="glass-card p-6 bg-slate-800 text-white border-slate-700">
+                        <h3 class="font-bold text-lg mb-4 text-emerald-400">システム構造 (project/)</h3>
+                        <ul class="file-tree font-mono text-slate-300">
+                            <li><span class="text-blue-400 mr-2">📁</span>input/
+                                <ul class="file-tree ml-4"><li><span class="text-slate-400 mr-2">📄</span>bank.csv</li></ul>
+                            </li>
+                            <li><span class="text-blue-400 mr-2">📁</span>output/
+                                <ul class="file-tree ml-4"><li><span class="text-slate-400 mr-2">📄</span>journal.xlsx</li></ul>
+                            </li>
+                            <li><span class="text-blue-400 mr-2">📁</span>rules/
+                                <ul class="file-tree ml-4"><li><span class="text-yellow-400 mr-2">📄</span>account_rules.json</li></ul>
+                            </li>
+                            <li><span class="text-blue-400 mr-2">📁</span>src/
+                                <ul class="file-tree ml-4">
+                                    <li><span class="text-emerald-400 mr-2">🐍</span>main.py <span class="text-xs text-slate-500 ml-2">(STEP 5)</span></li>
+                                    <li><span class="text-emerald-400 mr-2">🐍</span>parser.py <span class="text-xs text-slate-500 ml-2">(STEP 1)</span></li>
+                                    <li><span class="text-emerald-400 mr-2">🐍</span>classifier.py <span class="text-xs text-slate-500 ml-2">(STEP 2, 3)</span></li>
+                                    <li><span class="text-emerald-400 mr-2">🐍</span>exporter.py <span class="text-xs text-slate-500 ml-2">(STEP 4)</span></li>
+                                </ul>
+                            </li>
+                            <li><span class="text-slate-200 mr-2">📄</span>README.md</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card p-5 border-l-4 border-indigo-500">
+                        <h3 class="font-bold text-lg mb-3">実務用フォルダ構成テンプレ</h3>
+                        <table class="w-full text-left text-min">
+                            <thead><tr class="border-b text-slate-500"><th class="pb-1">フォルダ</th><th class="pb-1">内容</th></tr></thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700 font-mono">
+                                <tr><td class="py-1">00_input/</td><td class="py-1">元データ</td></tr>
+                                <tr><td class="py-1">01_raw_data/</td><td class="py-1">変換前</td></tr>
+                                <tr><td class="py-1">02_processed/</td><td class="py-1">処理済み</td></tr>
+                                <tr><td class="py-1">03_output/</td><td class="py-1">最終成果物</td></tr>
+                                <tr><td class="py-1">04_reports/</td><td class="py-1">PDF・レポート</td></tr>
+                                <tr><td class="py-1">05_rules/</td><td class="py-1">仕訳ルール</td></tr>
+                                <tr><td class="py-1">06_scripts/</td><td class="py-1">Pythonコード</td></tr>
+                                <tr><td class="py-1">07_logs/</td><td class="py-1">エラー記録</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="text-min text-indigo-700 mt-2 font-bold">
+                            💡 Claude Codeとの相性抜群（構造理解・修正対象の明確化）
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右カラム：処理コード -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="glass-card p-5">
+                        <h3 class="font-bold text-lg mb-3 text-slate-800">処理ステップ（Pythonコード）</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <div class="text-min font-bold text-slate-600 mb-1">STEP 1：CSV読み込み (parser.py)</div>
+<div class="code-block mt-0 mb-3 text-sm">
+<span class="keyword-highlight">import</span> pandas <span class="keyword-highlight">as</span> pd
+
+<span class="keyword-highlight">def</span> load_csv(path):
+    <span class="keyword-highlight">return</span> pd.read_csv(path)
+</div>
+                            </div>
+                            
+                            <div>
+                                <div class="text-min font-bold text-slate-600 mb-1">STEP 2：仕訳ルール (classifier.py)</div>
+<div class="code-block mt-0 mb-3 text-sm">
+<span class="keyword-highlight">def</span> classify(description):
+    <span class="keyword-highlight">if</span> <span class="string-highlight">"電車"</span> <span class="keyword-highlight">in</span> description:
+        <span class="keyword-highlight">return</span> <span class="string-highlight">"旅費交通費"</span>
+    <span class="keyword-highlight">if</span> <span class="string-highlight">"携帯"</span> <span class="keyword-highlight">in</span> description:
+        <span class="keyword-highlight">return</span> <span class="string-highlight">"通信費"</span>
+    <span class="keyword-highlight">return</span> <span class="string-highlight">"その他"</span>
+</div>
+                            </div>
+
+                            <div>
+                                <div class="text-min font-bold text-slate-600 mb-1">STEP 3：仕訳変換 (classifier.py内)</div>
+<div class="code-block mt-0 mb-3 text-sm">
+<span class="keyword-highlight">def</span> convert(df):
+    df[<span class="string-highlight">"勘定科目"</span>] = df[<span class="string-highlight">"摘要"</span>].apply(classify)
+    <span class="keyword-highlight">return</span> df
+</div>
+                            </div>
+
+                            <div>
+                                <div class="text-min font-bold text-slate-600 mb-1">STEP 4：出力 (exporter.py)</div>
+<div class="code-block mt-0 mb-3 text-sm">
+<span class="keyword-highlight">def</span> export(df, path):
+    df.to_excel(path, index=<span class="keyword-highlight">False</span>)
+</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2">
+                            <div class="text-min font-bold text-slate-800 mb-1 border-b pb-1">STEP 5：実行 (main.py)</div>
+<div class="code-block mt-0 text-sm">
+<span class="keyword-highlight">from</span> parser <span class="keyword-highlight">import</span> load_csv
+<span class="keyword-highlight">from</span> classifier <span class="keyword-highlight">import</span> convert
+<span class="keyword-highlight">from</span> exporter <span class="keyword-highlight">import</span> export
+
+df = load_csv(<span class="string-highlight">"input/bank.csv"</span>)
+df = convert(df)
+export(df, <span class="string-highlight">"output/journal.xlsx"</span>)
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ワークフローと役割分担 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mt-6">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 text-center">理想の実務ワークフローと役割分担</h3>
+                
+                <div class="flex flex-col md:flex-row items-stretch justify-center gap-4 mb-6">
+                    <div class="flex-1 bg-slate-50 p-4 rounded border text-center relative">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-slate-700 text-white px-2 py-0.5 rounded text-min font-bold">1. 設計</div>
+                        <div class="font-bold text-lg mt-2 mb-1">ChatGPT</div>
+                        <div class="text-min text-slate-600">処理・構造の設計</div>
+                    </div>
+                    <div class="hidden md:flex items-center text-slate-400">▶</div>
+                    <div class="flex-1 bg-purple-50 p-4 rounded border border-purple-200 text-center relative">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-purple-600 text-white px-2 py-0.5 rounded text-min font-bold">2. 生成・修正</div>
+                        <div class="font-bold text-lg mt-2 mb-1 text-purple-900">Claude Code</div>
+                        <div class="text-min text-purple-700 text-left pl-2">・コード生成・構造理解<br>・エラー修正が強い<br>・分類ロジック改善</div>
+                    </div>
+                    <div class="hidden md:flex items-center text-slate-400">▶</div>
+                    <div class="flex-1 bg-blue-50 p-4 rounded border border-blue-200 text-center relative">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white px-2 py-0.5 rounded text-min font-bold">3. 実行・処理</div>
+                        <div class="font-bold text-lg mt-2 mb-1 text-blue-900">VS Code + Python</div>
+                        <div class="text-min text-blue-700">データ処理・自動化実行</div>
+                    </div>
+                    <div class="hidden md:flex items-center text-slate-400">▶</div>
+                    <div class="flex-1 bg-emerald-50 p-4 rounded border border-emerald-200 text-center relative">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-emerald-600 text-white px-2 py-0.5 rounded text-min font-bold">4. 出力・保存</div>
+                        <div class="font-bold text-lg mt-2 mb-1 text-emerald-900">Excel / PDF / Git</div>
+                        <div class="text-min text-emerald-700">結果確認・保存</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-min">
+                    <div class="border rounded p-3 bg-slate-50">
+                        <div class="font-bold border-b pb-1 mb-2">ケース①：仕訳自動化</div>
+                        <ol class="list-decimal pl-5">
+                            <li>ChatGPT: 処理設計</li>
+                            <li>Claude Code: Pythonコード生成</li>
+                            <li>VS Code: 実行</li>
+                            <li>結果確認</li>
+                        </ol>
+                    </div>
+                    <div class="border rounded p-3 bg-slate-50">
+                        <div class="font-bold border-b pb-1 mb-2">ケース②：図解自動生成</div>
+                        <ol class="list-decimal pl-5">
+                            <li>ChatGPT: 図解構造設計</li>
+                            <li>Claude Code: HTML生成</li>
+                            <li>Python: データ差し込み</li>
+                            <li>ブラウザ表示</li>
+                        </ol>
+                    </div>
+                    <div class="border rounded p-3 bg-slate-50">
+                        <div class="font-bold border-b pb-1 mb-2">ケース③：大量PDF処理</div>
+                        <ol class="list-decimal pl-5">
+                            <li>Claude Code: PDF処理コード作成</li>
+                            <li>Python: 一括実行</li>
+                            <li>CSV出力</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 6. 重要な本質と最終まとめ -->
+        <section class="mt-16 mb-8">
+            <div class="bg-slate-900 text-white rounded-2xl p-8 md:p-12 shadow-2xl relative overflow-hidden border-t-8 border-yellow-400">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+                    
+                    <!-- 左：本質 -->
+                    <div>
+                        <h2 class="text-2xl font-extrabold mb-6 text-yellow-400 flex items-center gap-2">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            最も重要な本質
+                        </h2>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-white/10 p-4 rounded-lg backdrop-blur-sm border border-white/20">
+                                <h3 class="font-bold text-lg mb-2">税理士業務の本質は3つだけ</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                                        <span>① データ整理</span>
+                                        <span class="text-emerald-400 font-bold">→ Python化（◎）</span>
+                                    </div>
+                                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                                        <span>② ルール適用</span>
+                                        <span class="text-emerald-400 font-bold">→ Python/LLM化（◎）</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span>③ レポート化</span>
+                                        <span class="text-blue-400 font-bold">→ HTML/PDF化（◎）</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <p class="text-lg font-light leading-relaxed">
+                                税理士業務は<strong class="text-yellow-300">自動化適性が極めて高い</strong>領域です。最初の成功ポイントは「仕訳CSV処理」。
+                                フォルダ設計が成功の8割を決め、Claude Codeがコード修正・改善を強力にサポートします。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 右：最終まとめ -->
+                    <div>
+                        <h2 class="text-2xl font-extrabold mb-6 border-b border-slate-700 pb-2">最終まとめ ＆ 次のアクション</h2>
+                        <ul class="space-y-4 text-lg">
+                            <li class="flex items-start gap-3">
+                                <span class="text-emerald-400 mt-1">✔</span>
+                                <div>コードは「可視化」だけでなく<strong class="text-white">「自動化・ツール化・システム化」</strong>が本質。</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-emerald-400 mt-1">✔</span>
+                                <div>実務価値が高いのは<strong class="text-white">自動化とツール化</strong>。図解→自動化の流れが最も自然な進化。</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-emerald-400 mt-1">✔</span>
+                                <div>
+                                    あなたはすでに上位層（可視化領域）に到達済み。次に伸ばすべきは：
+                                    <ul class="list-decimal pl-6 mt-2 text-base text-slate-300">
+                                        <li><strong class="text-yellow-300">データ処理（Python）</strong> 【最優先】</li>
+                                        <li>小ツール化</li>
+                                        <li>自動レポート</li>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <div class="mt-8 bg-blue-600 hover:bg-blue-500 transition cursor-default p-4 rounded-xl text-center font-bold shadow-lg border border-blue-400">
+                            STEP 1：まずは「仕訳自動化（銀行CSV処理）」から今すぐ始める！
+                        </div>
+                    </div>
+
+                </div>
+                
+                <!-- 背景装飾 -->
+                <div class="absolute bottom-0 right-0 transform translate-x-1/4 translate-y-1/4 opacity-5 pointer-events-none">
+                    <svg width="400" height="400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Codeで図解を作るコツ</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', -apple-system, sans-serif;
+      background: #111827;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 48px 20px 64px;
+    }
+
+    .container { max-width: 860px; margin: 0 auto; }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+    .date {
+      font-size: 11px;
+      letter-spacing: .18em;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+    .title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -.01em;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    /* ── Summary ── */
+    .summary {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .summary::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+    }
+    .summary-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      color: #7c8fa1;
+      margin-bottom: 18px;
+    }
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .s-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .s-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 22px 22px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      border-radius: 3px 0 0 3px;
+    }
+    .c-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    .c-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .c-meta { flex: 1; }
+    .c-pt {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      color: #7c8fa1;
+      margin-bottom: 3px;
+    }
+    .c-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .vs {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .vs-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .vs-row.ng { background: rgba(239,68,68,.13); color: #fca5a5; }
+    .vs-row.ok { background: rgba(34,197,94,.13); color: #86efac; }
+    .badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .badge.ng { background: rgba(239,68,68,.2); color: #f87171; }
+    .badge.ok { background: rgba(34,197,94,.2); color: #4ade80; }
+
+    /* flow row (for card-5) */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .flow-box {
+      flex: 1;
+      background: #253347;
+      border: 1px solid #3a4f6a;
+      border-radius: 9px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #b0bec8;
+    }
+    .flow-box.last {
+      color: #f1f5f9;
+      font-weight: 700;
+      border-color: #4a6080;
+    }
+
+    /* card-4 wide */
+    .wide { grid-column: 1 / -1; }
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-box {
+      flex: 1;
+      background: #253347;
+      border: 1px solid #3a4f6a;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+    .step-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      color: #7c8fa1;
+      margin-bottom: 6px;
+    }
+    .step-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 3px;
+    }
+    .step-note {
+      font-size: 11px;
+      color: #8498aa;
+    }
+
+    /* ── Essence ── */
+    .essence {
+      background: linear-gradient(135deg, #22184e 0%, #1a2540 100%);
+      border: 1px solid #4c2e8a;
+      border-radius: 20px;
+      padding: 34px 32px;
+      text-align: center;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .essence::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(139,92,246,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .e-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      color: #a78bfa;
+      margin-bottom: 14px;
+    }
+    .e-text {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.7;
+      color: #e2e8f0;
+      position: relative;
+      z-index: 1;
+    }
+    .hl { color: #a78bfa; }
+
+    /* ── Final ── */
+    .final {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 22px 28px;
+    }
+    .f-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      color: #7c8fa1;
+      margin-bottom: 14px;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tag {
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ── Color vars ── */
+    /* blue */  .blue  .card-bar { background: #3b82f6; } .blue  .c-icon { background: rgba(59,130,246,.22); }
+    /* green */ .green .card-bar { background: #10b981; } .green .c-icon { background: rgba(16,185,129,.22); }
+    /* violet */.violet .card-bar { background: #8b5cf6; } .violet .c-icon { background: rgba(139,92,246,.22); }
+    /* amber */ .amber .card-bar { background: #f59e0b; } .amber .c-icon { background: rgba(245,158,11,.22); }
+    /* rose */  .rose  .card-bar { background: #f43f5e; } .rose  .c-icon { background: rgba(244,63,94,.22); }
+
+    /* step accents */
+    .s1 { border-top: 2px solid #3b82f6 !important; }
+    .s2 { border-top: 2px solid #f59e0b !important; }
+    .s3 { border-top: 2px solid #10b981 !important; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header class="header">
+    <p class="date">2026–05–23</p>
+    <h1 class="title">Claude Codeで図解を作るコツ</h1>
+    <p class="sub">5つのポイントだけ覚えればOK</p>
+  </header>
+
+  <!-- Summary -->
+  <section class="summary">
+    <p class="summary-label">結論（超要約）</p>
+    <div class="summary-list">
+      <div class="s-row">
+        <div class="s-num" style="background:rgba(59,130,246,.12);color:#60a5fa;">①</div>
+        <span>一括依頼しない（分割する）</span>
+      </div>
+      <div class="s-row">
+        <div class="s-num" style="background:rgba(16,185,129,.12);color:#34d399;">②</div>
+        <span>制約を減らす</span>
+      </div>
+      <div class="s-row">
+        <div class="s-num" style="background:rgba(139,92,246,.12);color:#a78bfa;">③</div>
+        <span>目的は1つに絞る</span>
+      </div>
+      <div class="s-row">
+        <div class="s-num" style="background:rgba(245,158,11,.12);color:#fbbf24;">④</div>
+        <span>構造 → デザイン → 仕上げ の3段階</span>
+      </div>
+      <div class="s-row">
+        <div class="s-num" style="background:rgba(244,63,94,.12);color:#fb7185;">⑤</div>
+        <span>修正前提で使う</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cards -->
+  <div class="grid">
+
+    <!-- P1 -->
+    <div class="card blue">
+      <div class="card-bar"></div>
+      <div class="c-head">
+        <div class="c-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div class="c-meta">
+          <p class="c-pt">POINT 01</p>
+          <p class="c-title">一括生成しない</p>
+        </div>
+      </div>
+      <div class="vs">
+        <div class="vs-row ng"><span class="badge ng">NG</span><span>全部まとめて最高品質で作る</span></div>
+        <div class="vs-row ok"><span class="badge ok">OK</span><span>STEPごとに分けて依頼する</span></div>
+      </div>
+    </div>
+
+    <!-- P2 -->
+    <div class="card green">
+      <div class="card-bar"></div>
+      <div class="c-head">
+        <div class="c-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"/>
+            <polyline points="20 10 14 10 14 4"/>
+            <line x1="14" y1="10" x2="21" y2="3"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </div>
+        <div class="c-meta">
+          <p class="c-pt">POINT 02</p>
+          <p class="c-title">制約は最小限</p>
+        </div>
+      </div>
+      <div class="vs">
+        <div class="vs-row ng"><span class="badge ng">NG</span><span>制約を大量に書く</span></div>
+        <div class="vs-row ok"><span class="badge ok">OK</span><span>HTML＋SVG＋A4印刷など必要最低限</span></div>
+      </div>
+    </div>
+
+    <!-- P3 -->
+    <div class="card violet">
+      <div class="card-bar"></div>
+      <div class="c-head">
+        <div class="c-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="5"/>
+            <circle cx="12" cy="12" r="1" fill="#8b5cf6"/>
+          </svg>
+        </div>
+        <div class="c-meta">
+          <p class="c-pt">POINT 03</p>
+          <p class="c-title">目的は1つに絞る</p>
+        </div>
+      </div>
+      <div class="vs">
+        <div class="vs-row ng"><span class="badge ng">NG</span><span>説明＋印刷＋プレゼン全部</span></div>
+        <div class="vs-row ok"><span class="badge ok">OK</span><span>1テーマの図解のみ</span></div>
+      </div>
+    </div>
+
+    <!-- P5 -->
+    <div class="card rose">
+      <div class="card-bar"></div>
+      <div class="c-head">
+        <div class="c-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </div>
+        <div class="c-meta">
+          <p class="c-pt">POINT 05</p>
+          <p class="c-title">修正型で使う</p>
+        </div>
+      </div>
+      <div class="flow">
+        <div class="flow-box">作る</div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <div class="flow-box">直す</div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <div class="flow-box last">仕上げる</div>
+      </div>
+    </div>
+
+    <!-- P4 wide -->
+    <div class="card amber wide">
+      <div class="card-bar"></div>
+      <div class="c-head">
+        <div class="c-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+        </div>
+        <div class="c-meta">
+          <p class="c-pt">POINT 04</p>
+          <p class="c-title">3段階で作る</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step-box s1">
+          <p class="step-lbl">STEP 1</p>
+          <p class="step-name">HTML構造</p>
+          <p class="step-note">骨格を作る</p>
+        </div>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+        <div class="step-box s2">
+          <p class="step-lbl">STEP 2</p>
+          <p class="step-name">デザイン</p>
+          <p class="step-note">CSS・SVGで装飾</p>
+        </div>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+        <div class="step-box s3">
+          <p class="step-lbl">STEP 3</p>
+          <p class="step-name">仕上げ</p>
+          <p class="step-note">印刷・最終調整</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Essence -->
+  <div class="essence">
+    <p class="e-label">本　質</p>
+    <p class="e-text">
+      Claude Codeは <span class="hl">「完成品生成AI」</span> ではなく<br>
+      <span class="hl">「編集・改善型AI」</span>
+    </p>
+  </div>
+
+  <!-- Final -->
+  <div class="final">
+    <p class="f-label">これだけ覚えればOK</p>
+    <div class="tags">
+      <span class="tag" style="background:rgba(59,130,246,.2);color:#93c5fd;">分割</span>
+      <span class="tag" style="background:rgba(16,185,129,.2);color:#6ee7b7;">シンプル指示</span>
+      <span class="tag" style="background:rgba(139,92,246,.2);color:#c4b5fd;">1目的</span>
+      <span class="tag" style="background:rgba(245,158,11,.2);color:#fcd34d;">段階生成</span>
+      <span class="tag" style="background:rgba(244,63,94,.2);color:#fda4af;">修正前提</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

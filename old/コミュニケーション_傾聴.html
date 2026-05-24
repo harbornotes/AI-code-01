@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>頭のいい人が話す前に考えていること × コーチング 図解</title>
+<style>
+  :root {
+    /* Color Palette */
+    --primary: #1e3a8a;       /* 知性を表すネイビー */
+    --primary-light: #eff6ff;
+    --secondary: #0d9488;     /* 気づきを表すティール */
+    --secondary-light: #f0fdfa;
+    --accent: #d97706;        /* 共感を表すオレンジ */
+    --accent-light: #fffbeb;
+    --danger: #ef4444;        /* 警告の赤 */
+    --danger-light: #fef2f2;
+    --text-main: #334155;
+    --text-sub: #64748b;
+    --bg-base: #f8fafc;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    
+    /* Typography */
+    --font-base: 1rem;
+    --font-sm: 0.95rem; /* 指示通り0.95rem以上 */
+    --font-lg: 1.125rem;
+    --font-xl: 1.25rem;
+    --font-2xl: 1.5rem;
+    --font-3xl: 2rem;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    line-height: 1.6;
+    font-size: var(--font-base);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* Typography Utilities */
+  .title-main {
+    font-size: var(--font-3xl);
+    font-weight: 700;
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+  
+  .title-sub {
+    font-size: var(--font-lg);
+    color: var(--text-sub);
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .section-title {
+    font-size: var(--font-2xl);
+    color: var(--primary);
+    border-bottom: 3px solid var(--primary);
+    padding-bottom: 0.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .highlight {
+    font-weight: bold;
+    color: var(--secondary);
+    background: linear-gradient(transparent 70%, var(--secondary-light) 70%);
+  }
+  .highlight-accent {
+    font-weight: bold;
+    color: var(--accent);
+  }
+
+  /* Layout Utilities */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+  .flex-col { display: flex; flex-direction: column; gap: 1rem; }
+  .flex-row { display: flex; gap: 1rem; align-items: flex-start; }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* Card Components */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    border: 1px solid var(--border);
+  }
+  
+  .card-danger { border-top: 4px solid var(--danger); background-color: var(--danger-light); }
+  .card-primary { border-top: 4px solid var(--primary); background-color: var(--primary-light); }
+  .card-secondary { border-top: 4px solid var(--secondary); }
+  .card-accent { border-top: 4px solid var(--accent); }
+
+  /* Concept Compare (Mindset) */
+  .compare-wrapper {
+    display: flex;
+    align-items: stretch;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+  @media (max-width: 768px) { .compare-wrapper { flex-direction: column; } }
+
+  .compare-box {
+    flex: 1;
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+  }
+  .compare-ng {
+    background: var(--danger-light);
+    border: 2px solid #fca5a5;
+  }
+  .compare-ok {
+    background: var(--primary-light);
+    border: 2px solid #93c5fd;
+  }
+  .compare-title {
+    font-size: var(--font-xl);
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .compare-ng .compare-title { color: var(--danger); }
+  .compare-ok .compare-title { color: var(--primary); }
+
+  ul.check-list, ul.x-list {
+    list-style: none;
+  }
+  ul.check-list li, ul.x-list li {
+    position: relative;
+    padding-left: 2rem;
+    margin-bottom: 1rem;
+    font-size: var(--font-sm);
+  }
+  ul.check-list li::before, ul.x-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.2rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+  ul.check-list li::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230d9488'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 13l4 4L19 7'%3E%3C/path%3E%3C/svg%3E");
+  }
+  ul.x-list li::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ef4444'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 18L18 6M6 6l12 12'%3E%3C/path%3E%3C/svg%3E");
+  }
+
+  /* Attitude List */
+  .attitude-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .attitude-item {
+    display: flex;
+    align-items: center;
+    background: var(--white);
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    border-left: 5px solid var(--secondary);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+  .attitude-num {
+    font-size: var(--font-2xl);
+    font-weight: 900;
+    color: var(--secondary);
+    margin-right: 1.5rem;
+    opacity: 0.3;
+  }
+  .attitude-content h4 {
+    font-size: var(--font-lg);
+    margin-bottom: 0.25rem;
+    color: var(--text-main);
+  }
+  .attitude-content p {
+    font-size: var(--font-sm);
+    color: var(--text-sub);
+  }
+
+  /* Step Flow */
+  .flow-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    padding-left: 2rem;
+  }
+  .flow-container::before {
+    content: '';
+    position: absolute;
+    left: 2.5rem;
+    top: 2rem;
+    bottom: 2rem;
+    width: 4px;
+    background: var(--primary-light);
+    z-index: 0;
+  }
+  .flow-step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .flow-step:last-child { margin-bottom: 0; }
+  .flow-icon {
+    width: 3rem;
+    height: 3rem;
+    background: var(--primary);
+    color: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: var(--font-xl);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 4px var(--bg-base);
+  }
+  .flow-content {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    flex: 1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .flow-content h4 {
+    color: var(--primary);
+    font-size: var(--font-lg);
+    margin-bottom: 0.5rem;
+  }
+  .flow-content p {
+    font-size: var(--font-sm);
+  }
+  
+  /* Matrix / Grid for Noise */
+  .noise-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .noise-item {
+    background: var(--white);
+    border: 1px dashed var(--danger);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .noise-title {
+    color: var(--danger);
+    font-weight: bold;
+    border-bottom: 1px solid var(--danger-light);
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Table */
+  .custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+  .custom-table th, .custom-table td {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    font-size: var(--font-sm);
+  }
+  .custom-table th {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    font-weight: bold;
+    width: 25%;
+  }
+
+  /* Callout */
+  .callout {
+    background-color: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.5rem;
+    border-radius: 0 8px 8px 0;
+    margin: 1.5rem 0;
+    font-size: var(--font-sm);
+  }
+
+  .mb-2 { margin-bottom: 2rem; }
+  .mb-1 { margin-bottom: 1rem; }
+  .mt-2 { margin-top: 2rem; }
+  
+  .text-center { text-align: center; }
+  
+  /* Badge */
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    background: var(--primary-light);
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  
+  <!-- Header Title -->
+  <div class="header" style="margin-bottom: 4rem;">
+    <h1 class="title-main">知的コミュニケーションの構造図解</h1>
+    <p class="title-sub">「頭のいい人が話す前に考えていること」×「否定しない習慣」×「コーチング」</p>
+  </div>
+
+  <!-- SECTION 1: マインドセット -->
+  <div class="section-container mb-2">
+    <h2 class="section-title">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      01. 基本姿勢（マインドセット）
+    </h2>
+    <p class="mb-1">人間はつい、自分の話をしたくなり、知識があれば披露したくなる生き物です。しかし、真の知性は<span class="highlight">「知識を誰かのために使った時」</span>にのみ宿ります。</p>
+
+    <div class="compare-wrapper">
+      <!-- NGパターン -->
+      <div class="compare-box compare-ng">
+        <div class="compare-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          知識を披露したいだけの人
+        </div>
+        <ul class="x-list">
+          <li>「相手のため」と勝手に思い、意見やアドバイスをする</li>
+          <li>「こうやればいいんですよ」と答えを提示する</li>
+          <li>クライアントは「いい話を聞けた」で満足し、行動に結びつかない</li>
+          <li>相手の腑に落ちていないため、心は動かない</li>
+        </ul>
+        <div class="callout" style="background: #fff; border-color: var(--danger); color: var(--danger);">
+          <strong>結果：</strong> アドバイスという名の「否定の言葉」がつい出てしまう
+        </div>
+      </div>
+
+      <!-- OKパターン -->
+      <div class="compare-box compare-ok">
+        <div class="compare-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          知的で慕われる人
+        </div>
+        <ul class="check-list">
+          <li>相手が言いたいことは何かを整理しながら聞く</li>
+          <li>一緒に考えて、自分で気づいてもらい、背中を押す</li>
+          <li>「相手のためになるか？」と立ち止まって考える</li>
+          <li>他者は褒めつつ、自分は「なんでもない人間です」という態度</li>
+        </ul>
+        <div class="callout" style="background: #fff; border-color: var(--primary); color: var(--primary);">
+          <strong>結果：</strong> 「真剣に考えてくれている」と相手が思い、信頼が生まれる
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: 聞く（傾聴） -->
+  <div class="section-container mb-2">
+    <h2 class="section-title">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+      02. 「聞く（傾聴）」の技術と態度
+    </h2>
+    
+    <div class="grid-2">
+      <!-- 傾聴の基本と沈黙 -->
+      <div class="flex-col">
+        <div class="card card-secondary">
+          <h3 class="mb-1" style="color: var(--secondary);">傾聴の基本アクション</h3>
+          <ul class="check-list">
+            <li>「聞く」ことに集中する</li>
+            <li>相手の話の先読みや、結論の先取りをせず最後まで聞く</li>
+            <li>相手のノンバーバル（非言語）な情報を受け取る</li>
+            <li>「聞いている」というサインを送る</li>
+            <li>沈黙を共有する</li>
+          </ul>
+        </div>
+        
+        <div class="card" style="background-color: var(--secondary-light); border-color: var(--secondary);">
+          <h3 class="mb-1 text-center" style="color: var(--secondary);">最も強力な武器：「沈黙」</h3>
+          <p style="font-size: var(--font-sm); text-align: center; margin-bottom: 1rem;">「何かいいこと」は言わなくていい</p>
+          <div style="display: flex; justify-content: space-around; align-items: center; background: #fff; padding: 1rem; border-radius: 8px;">
+            <div class="text-center">
+              <div style="font-size: 2rem; color: var(--secondary); font-weight: bold;">Step 1</div>
+              <p style="font-size: 0.85rem;">話し終えるまで<br>黙ったままでいる</p>
+            </div>
+            <div style="color: var(--border);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+            <div class="text-center">
+              <div style="font-size: 2rem; color: var(--secondary); font-weight: bold;">Step 2</div>
+              <p style="font-size: 0.85rem;">話し終えたら<br>最低2秒は沈黙</p>
+            </div>
+          </div>
+          <p class="text-center mt-2" style="font-size: 0.85rem; color: var(--text-sub);">※頭の中で「い～ち、に～い」とカウントしてもいい</p>
+        </div>
+      </div>
+
+      <!-- 聞く態度5原則 -->
+      <div>
+        <h3 class="mb-1" style="color: var(--primary);">聞く態度 5つの原則</h3>
+        <div class="attitude-list">
+          <div class="attitude-item">
+            <span class="attitude-num">1</span>
+            <div class="attitude-content">
+              <h4>肯定も否定もしない</h4>
+              <p>安易に「わかりました」と言うと嫌われる。「そうなんですね」「なるほど」と相槌を打ち、気持ちよく話してもらう。</p>
+            </div>
+          </div>
+          <div class="attitude-item">
+            <span class="attitude-num">2</span>
+            <div class="attitude-content">
+              <h4>相手を評価しない</h4>
+              <p>「良い」も「悪い」もなく、「あなたがそう思うならそうなんでしょう」と受け止める。</p>
+            </div>
+          </div>
+          <div class="attitude-item">
+            <span class="attitude-num">3</span>
+            <div class="attitude-content">
+              <h4>意見もアドバイスも安易に言わない</h4>
+              <p>「どう思う？」と言われても、すぐに自分の意見は言わない。</p>
+            </div>
+          </div>
+          <div class="attitude-item">
+            <span class="attitude-num">4</span>
+            <div class="attitude-content">
+              <h4>話が途切れたらむしろ沈黙する</h4>
+              <p>まずは沈黙して、相手が話し出すのを待つ。</p>
+            </div>
+          </div>
+          <div class="attitude-item">
+            <span class="attitude-num">5</span>
+            <div class="attitude-content">
+              <h4>「何を言ってほしいのか」と考える</h4>
+              <p>褒めてほしい？共感？解決策？提案？慰め？ 相手の求めるものを探る。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: 傾聴を妨げる要素 -->
+  <div class="section-container mb-2">
+    <h2 class="section-title" style="color: var(--danger); border-bottom-color: var(--danger);">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      03. 傾聴を妨げる7つの「内的会話」
+    </h2>
+    <p class="mb-1">1対1で話を聞いている時、私たちの頭の中では様々なノイズ（内的会話）が飛び交い、傾聴を邪魔しています。<br>
+    「いいことを言わなければ」と思うほど、「そうじゃなくて」と打ち消す言葉が出がちになります。</p>
+    
+    <div class="noise-grid">
+      <div class="noise-item">
+        <div class="noise-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> 評価・批判</div>
+        <p style="font-size: var(--font-sm);">違う考え方や価値観を持つ相手に対し、間違いを指摘したい、ダメ出しをしたくなる。</p>
+      </div>
+      <div class="noise-item">
+        <div class="noise-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> 自分の意見</div>
+        <p style="font-size: var(--font-sm);">知っていることや考えていることを言いたくなる。どこで口をはさもうか考え、話が耳に入らない。</p>
+      </div>
+      <div class="noise-item">
+        <div class="noise-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l2-9 5 18 3-9h6"/></svg> 勝手な推測</div>
+        <p style="font-size: var(--font-sm);">言いたいことを先読みし、「きっとこうだ」と推測。結果が分かったつもりになり聞く気を失う。</p>
+      </div>
+      <div class="noise-item">
+        <div class="noise-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> 先入観</div>
+        <p style="font-size: var(--font-sm);">「この人は頭が悪い」「ろくなアイデアが出ない」と思い込み、それが態度に出て相手に伝わる。</p>
+      </div>
+      <div class="noise-item">
+        <div class="noise-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> 興味・関心</div>
+        <p style="font-size: var(--font-sm);">相手が言いたいことではなく、自分の興味に意識が向き、相手の本音や感情などの大事な情報を見落とす。</p>
+      </div>
+      <div class="noise-item">
+        <div class="noise-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 同一視</div>
+        <p style="font-size: var(--font-sm);">過去に出会った誰かと同じだと思ってしまい、目の前の人をありのままに見れなくなる。</p>
+      </div>
+      <div class="noise-item">
+        <div class="noise-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> 感情にとらわれる</div>
+        <p style="font-size: var(--font-sm);">相手の話を聞いていて感情が揺さぶられ、話が耳に入ってこなくなる。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: 意思決定支援の3ステップ -->
+  <div class="section-container mb-2">
+    <h2 class="section-title">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+      04. 情報の交通整理と意思決定支援
+    </h2>
+    <p class="mb-1">アドバイスをするのではなく、いる情報といらない情報の交通整理を行います。<br>
+      <span class="highlight-accent">注意：「分かった」と思った時が一番危ない。</span>
+    </p>
+
+    <div class="grid-2">
+      <div class="flow-container">
+        <div class="flow-step">
+          <div class="flow-icon">1</div>
+          <div class="flow-content">
+            <h4>ゴールの確認</h4>
+            <p>“提案”ではなく、あくまで“確認”。<br>
+            相手の言葉に簡潔に<strong>“オウム返し”</strong>する。</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon">2</div>
+          <div class="flow-content">
+            <h4>考えていることを聞く</h4>
+            <p>相談すべき課題がある人は、なんらかの解決策や悩んできた過程を持っています。<br>
+            必ず最初に相手の考えを聞き、スッキリするまで<strong>モヤモヤを吐き出して</strong>もらいます。</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon">3</div>
+          <div class="flow-content">
+            <h4>話を整理し、意思決定を助ける</h4>
+            <p>「こうしたい」という意志が聞けたら、素直に推してあげる（解決策やアドバイスは不要）。<br>
+            あえて何かするなら、つじつまが合わない部分を<strong>「これって～だよね」と確認</strong>するだけ。<br>
+            意志がない相手なら、ただ<strong>話を聞くだけ</strong>に留める。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-accent" style="height: fit-content;">
+        <h3 class="mb-1">なぜ相談するとスッキリするのか？</h3>
+        <p style="font-size: var(--font-sm); margin-bottom: 1rem;">人は、アドバイスをもらうこと以上に、以下のプロセスを経ることで自らスッキリします。</p>
+        <ul class="check-list" style="margin-bottom: 1.5rem;">
+          <li>言語化されてなかった思いが明確になるから</li>
+          <li>ひとりでは気づかなかったことに気づくから</li>
+        </ul>
+        <div class="callout" style="margin:0; background: var(--white); border-color: var(--primary);">
+          <strong>だからこそ：</strong><br>
+          相手が相談してきたということは、「何かしらの決定を妨げる要因がある」ということ。情報を整理してあげるだけで十分な支援になります。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: コーチングの手法 -->
+  <div class="section-container mb-2">
+    <h2 class="section-title">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      05. コーチングの手法（質問と提案）
+    </h2>
+
+    <div class="card card-primary mb-1">
+      <h3 style="color: var(--primary); text-align: center; margin-bottom: 0.5rem;">コーチングにおける「質問」の本質</h3>
+      <p style="text-align: center; font-size: var(--font-lg);">
+        自分が知りたい情報を手に入れること<span style="color:var(--danger); font-weight:bold;">ではない。</span><br>
+        <span class="highlight">相手の視点を広げ、相手に「気づき」を起こさせること</span>である。
+      </p>
+    </div>
+
+    <div class="grid-2 mb-1">
+      <div>
+        <h4 class="mb-1">質問の目的（意図を明確にする）</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <span class="badge">問題点をはっきりさせる</span>
+          <span class="badge">考えを整理する</span>
+          <span class="badge">物事を具体的にする</span>
+          <span class="badge">視点を変える</span>
+          <span class="badge">他の選択肢を出させる</span>
+          <span class="badge">目的を設定する</span>
+          <span class="badge">アイデアを出させる</span>
+          <span class="badge">モチベーションを上げる</span>
+          <span class="badge">価値観を知る</span>
+          <span class="badge" style="background: var(--secondary); color: var(--white);">気づき・発見を促す</span>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="mb-1">「提案」の5つのルール</h4>
+        <ul class="check-list">
+          <li><strong>選択権は受け手にある：</strong> Yes/Noを決めるのは相手</li>
+          <li><strong>許可を取る：</strong> いきなり提案せず、許可を取ってから</li>
+          <li><strong>1回に1つ：</strong> 複数同時に提案しない</li>
+          <li><strong>内容を明確に：</strong> 提案内容を明確にしてから伝える</li>
+          <li><strong>ストーリーを伝える：</strong> 正論ではなく、物語として伝える</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 質問の種類 テーブル -->
+    <h4 class="mb-1">質問の種類と使い分け</h4>
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>種類</th>
+          <th>特徴</th>
+          <th>有効な場面・効果</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>クローズド・クエスチョン</strong></td>
+          <td>Yes / No で回答可能な質問</td>
+          <td>コミットメントを高めたり、事実や内容の回答を取るのに有効</td>
+        </tr>
+        <tr>
+          <td><strong>オープン・クエスチョン</strong></td>
+          <td>5W1Hを使った質問</td>
+          <td>具体化したり、相手に考えさせるのに有効</td>
+        </tr>
+        <tr>
+          <td style="padding-left: 2rem; border-top: none; color: var(--text-sub);">├ 限定質問</td>
+          <td style="border-top: none; color: var(--text-sub);">「いつ」「どこ」「誰」</td>
+          <td style="border-top: none; color: var(--text-sub);">物事を特定していく</td>
+        </tr>
+        <tr>
+          <td style="padding-left: 2rem; border-top: none; color: var(--text-sub);">└ 拡大質問</td>
+          <td style="border-top: none; color: var(--text-sub);">「なぜ」「どうやって」</td>
+          <td style="border-top: none; color: var(--text-sub);">考えを広げ、深める場合に効果的</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</div>
+
+</body>
+</html>
